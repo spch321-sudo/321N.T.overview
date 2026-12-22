@@ -83,10 +83,10 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
 .f-links{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:.88em}.f-links a{text-decoration:none}
 .livedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF8A7A;margin-right:6px;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.25}}
 </style>
-<link rel="stylesheet" href="x321.css?v=20261222-b8">
+<link rel="stylesheet" href="x321.css?v=20261222-b9">
 </head>
 <body>
-<div id="top"><header><a href="#lessons" id="back" style="display:none">‹</a><b id="ht">新約概論 講義</b><button id="fm" aria-label="字小">A−</button><button id="fp" aria-label="字大">A＋</button><button id="nt" aria-label="夜間">🌙</button></header><div id="tabs"></div></div>
+<div id="top"><header><a href="#lessons" id="back" style="display:none">‹</a><b id="ht">新約概論 講義</b><button id="fm" aria-label="字小">A−</button><button id="fp" aria-label="字大">A＋</button><button id="nt" aria-label="夜間">🌙</button><a href="sc.html">简</a></header><div id="tabs"></div></div>
 <main id="app"></main>
 <nav id="bn"><a href="#home" data-n="home"><i>🏠</i>首頁</a><a href="#lessons" data-n="lessons"><i>📖</i>課程</a><a href="#acts" data-n="acts"><i>⏳</i>時間軸</a><a href="#people" data-n="people"><i>🧑</i>人物</a><a href="#books" data-n="books"><i>📚</i>27卷</a><a href="#about" data-n="about"><i>📝</i>我的</a></nav>
 <script>
@@ -126,8 +126,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.getAttrib
 function home(){
  var done=DATA.lessons.filter(function(l){return daysDone(l.id)==7}).length,rd=DATA.lessons.filter(function(l){return !l.wip});
  return '<section class="hero"><div class="heroImg"><img class="cover" src="'+COVER+'" alt="新約概論 講義"></div><h1>新約概論 講義</h1><p class="heroP">看見二十七卷的整體、分部與單卷，在每一卷裡遇見耶穌，活出神的生命。</p></section>'
- +'<div class="grid g2 heroCta"><a class="big gold" href="#lesson-'+rd[0].n+'">開始讀樣課</a><a class="big" href="#lessons">看全部78課</a></div>'
- +'<div class="note" style="margin-top:8px">製作中：已完成 '+rd.length+' / 78 課（'+rd.map(function(l){return '<a href="#lesson-'+l.n+'">'+l.id+'</a>'}).join('、')+'），其餘分批上線。</div>'
+ +'<div class="grid g2 heroCta"><a class="big gold" href="#lesson-1">從第一課開始</a><a class="big" href="#lessons">看全部78課</a></div>'
  +'<div class="card"><b>我的進度</b><div class="mute">完成七天操練 '+done+' / 78 課</div><div class="bar"><i style="width:'+(done/78*100)+'%"></i></div></div>'
  +fellowCard()
  +'<h2>三層地圖</h2><div class="grid g3"><div class="card"><b>衛星地圖</b><br><span class="mute">新約概論講義：整體、分部、單卷</span></div><div class="card"><b>街道圖</b><br><span class="mute">新約導讀：一章一章走過</span></div><div class="card"><b>顯微鏡</b><br><span class="mute">321聖經講義：逐節細看</span></div></div>'
@@ -184,7 +183,7 @@ function about(){
  +'<div class="card"><b>課後自我評量</b><p>每課有測驗、4 項學習自評與 3 則短作業。做完按「產生回條」，再用「分享」貼到小家群組並傳給助教。回條只是文字，不會自動上傳，資料也只存在這個瀏覽器。</p></div><div class="card"><b>每課的七天操練</b><p>靜、照、仰、行、係、傳、回。第4天只做一個小行動，改變觀念需要反覆。</p></div>'
  +'<div class="card"><b>我的畫線與默想</b><p>在學員本或講章點一句話就會畫線，再點一次可以寫默想。<br><a href="#marks">看全部畫線</a></p></div>'
  +'<div class="card"><b>相關資源</b><p><a href="https://spch321-sudo.github.io/321-O.T.overview/">321舊約概論講義</a></p></div>'
- +'<div class="note">第一版（樣課）。經文引用依和合本逐字比對；作者與年代多為傳統或學者推算。進度與見證只存在這個瀏覽器裡。</div>'
+ +'<div class="note">第一版。經文引用依和合本逐字比對；作者與年代多為傳統或學者推算。進度與見證只存在這個瀏覽器裡。</div>'
 }
 function md(s){var o='',lst=0,tb=0;function cl(){if(lst){o+='</ul>';lst=0}if(tb){o+='</table>';tb=0}}
  s.split('\n').forEach(function(x){x=x.replace(/\s+$/,'');
@@ -299,17 +298,17 @@ function route(){
  var hh=m?'lessons':h=='marks'?'about':h;
  document.querySelectorAll('#bn a').forEach(function(a){a.classList.toggle('on',a.dataset.n==hh)});
 }
-var APPVER="20261222-b8";
+var APPVER="20261222-b9";
 window.addEventListener('hashchange',route);
 </script>
-<script src="xz2.js?v=20261222-b8"></script>
-<script src="coread.js?v=20261222-b8"></script>
-<script src="x321.js?v=20261222-b8"></script>
-<script src="xzm.js?v=20261222-b8"></script>
-<script src="bref.js?v=20261222-b8"></script>
-<script src="par.js?v=20261222-b8"></script>
+<script src="xz2.js?v=20261222-b9"></script>
+<script src="coread.js?v=20261222-b9"></script>
+<script src="x321.js?v=20261222-b9"></script>
+<script src="xzm.js?v=20261222-b9"></script>
+<script src="bref.js?v=20261222-b9"></script>
+<script src="par.js?v=20261222-b9"></script>
 <script>try{XZM.install(XZM.preset.lesson());}catch(e){}</script>
 <script>try{addHeaderBtns();initUpdate();handleJoinHash();}catch(e){try{console.error(e)}catch(_){}}route();</script>
-<script src="bgm321.js?v=20261222-b8"></script>
+<script src="bgm321.js?v=20261222-b9"></script>
 </body>
 </html>
