@@ -142,7 +142,8 @@ function paintOpts() { try { XZ2.refresh(); } catch (e) { } }
 function fuHtml() { var a = T('fu_' + (S.set.aud || 'adult')).split('|'), h = '<div class="fu">'; eachA(a, function (x) { var p = x.split('~'); h += '<button class="fu-chip" data-act="fu" data-q="' + esc(p[1] || p[0]) + '">' + esc(p[0]) + '</button>'; }); return h + '</div>'; }
 
 /* ---------- 語音設定給 ext.js 用 ---------- */
-function voiceName() { var v = VOICES[dl()] || VOICES.zh; return v[S.set.voice] || v[0]; }
+function voiceIdx() { if (S.set.vc) return S.set.voice || 0; var d = dl(); return d === 'zh' ? 2 : (d === 'zs' ? 1 : 0); }   /* 預設：繁、簡中文都是曉辰；自己選過（vc）才照選擇 */
+function voiceName() { var v = VOICES[dl()] || VOICES.zh; return v[voiceIdx()] || v[0]; }
 function rateAttr() { var r = S.set.rate * 10; return (r >= 0 ? '+' : '') + r + '%'; }
 function ttsApplyRate(a) { try { var f = 1 + (parseFloat(rateAttr()) || 0) / 100; a.defaultPlaybackRate = f; a.playbackRate = f; a.preservesPitch = true; a.webkitPreservesPitch = true; } catch (e) { } }
 function isBusy() { return !!((window.CR && CR.on()) || (typeof spk !== 'undefined' && spk.on) || (typeof sayKey !== 'undefined' && sayKey) || (typeof chatBusy !== 'undefined' && chatBusy) || (window.MX && MX.busy && MX.busy()) || $('#hsheet') || $('.rw-mask')); }
@@ -529,6 +530,15 @@ function ttsPlayFrom(i) {
   if (spk.cache[i] === undefined) ttsPrefetch(i, go2); else if (spk.cache[i] === 0) { var w = setInterval(function () { if (spk.cache[i] !== 0 || !spk.on) { clearInterval(w); go2(); } }, 120); } else go2();
 }
 function nativeLang() { return isEN() ? 'en-US' : (isZS() ? 'zh-CN' : 'zh-TW'); }
+/* 裝置語音：中文優先用「曉辰 Xiaochen」，找不到才用系統預設 */
+function nativePick(u) {
+  try {
+    if (isEN() || !('speechSynthesis' in window)) return;
+    var vs = speechSynthesis.getVoices() || [], k, v, best = null;
+    for (k = 0; k < vs.length; k++) { v = vs[k]; if (/曉辰|晓辰|Xiaochen/i.test(v.name || '')) { if (!best || (v.lang || '').indexOf('zh') === 0) best = v; } }
+    if (best) { u.voice = best; u.lang = best.lang || u.lang; }
+  } catch (e) { }
+}
 function ttsNativeFrom(i, fromSeg) {
   if (!('speechSynthesis' in window)) { toast(T('ttsErr')); stopAll(); return; }
   spk.native = true; if (S.set.human && !spk.toasted) { spk.toasted = true; toast(T('ttsFallback') + (ttsLastErr ? '（' + ttsLastErr + '）' : '')); }
@@ -538,7 +548,7 @@ function ttsNativeFrom(i, fromSeg) {
   var src = it.text; if (f > 0) { src = ''; for (var j = f; j < it.segs.length; j++) src += it.segs[j].textContent + (isEN() ? ' ' : ''); }
   var off = 0; if (f > 0) for (var j2 = 0; j2 < f; j2++) off += it.lens[j2];
   var tot = 0; eachA(it.lens, function (l) { tot += l; });
-  var say = ttsPrep(src), u = new SpeechSynthesisUtterance(say); u.lang = nativeLang(); u.rate = .95 + S.set.rate * .05;
+  var say = ttsPrep(src), u = new SpeechSynthesisUtterance(say); u.lang = nativeLang(); nativePick(u); u.rate = .95 + S.set.rate * .05;
   u.onboundary = function (e) { if (spk.on && spk.idx === i && id === spk.nId && say.length) raProgress(it, f > 0 ? (off + (e.charIndex || 0)) / tot : (e.charIndex || 0) / say.length); };
   u.onend = function () { ttsWdClear(); if (spk.on && !spk.abort && !spk.paused && id === spk.nId) ttsPlayFrom(i + 1); }; u.onerror = u.onend;      /* 裝置語音唸完一段後回雲端（雲端暫停期間下一段會立刻再用裝置語音） */
   ttsWdArm(i, ttsWdGuess(say), true);
@@ -561,7 +571,7 @@ function speakText(text, key, onEnd) {
   function load(k) { if (k >= chunks.length || got[k] !== undefined) return; got[k] = 0; ttsFetch(chunks[k], function (u) { got[k] = u; if (wait[k]) { var f = wait[k]; wait[k] = null; f(); } }, k === 0); }
   function nat(k) {
     if (!('speechSynthesis' in window)) { toast(T('ttsErr')); done(); return; }
-    var u = new SpeechSynthesisUtterance(chunks[k]); u.lang = nativeLang(); u.rate = .95 + S.set.rate * .05;
+    var u = new SpeechSynthesisUtterance(chunks[k]); u.lang = nativeLang(); nativePick(u); u.rate = .95 + S.set.rate * .05;
     u.onend = u.onerror = function () { if (sayKey === my) play(k + 1); }; try { speechSynthesis.speak(u); } catch (e) { done(); }
   }
   function play(k) {
@@ -1650,7 +1660,7 @@ function segRow(labels, cur, act) { var h = '<div class="seg">'; eachA(labels, f
 function settingsHtml() {
   var h = '<h2>' + esc(T('setT')) + '</h2>';
   h += '<div class="card"><p class="eyebrow">' + esc(T('setVoice')) + '</p>' + segRow([T('vHuman'), T('vDevice')], S.set.human ? 0 : 1, 'sethuman') +
-    (S.set.human ? '<p class="eyebrow">' + esc(T('voiceWho')) + '</p>' + segRow(T('voiceNames').split('|'), S.set.voice, 'setvoice') : '') +
+    (S.set.human ? '<p class="eyebrow">' + esc(T('voiceWho')) + '</p>' + segRow(T('voiceNames').split('|'), voiceIdx(), 'setvoice') : '') +
     '<p class="eyebrow">' + esc(T('voiceRate')) + '</p>' + segRow(T('rates').split('|'), S.set.rate + 2, 'setrate') +
     '<button class="btn sm" data-act="voicetest" style="margin-top:10px">🔊 ' + esc(T('voiceTest')) + '</button></div>';
   try { if (window.BREF) h += BREF.settingHtml(); } catch (e) { }
@@ -1677,7 +1687,7 @@ document.addEventListener('click', function (e) {
   if (!n || n === document) return;
   var a = n.getAttribute('data-act'), v = n.getAttribute('data-v'), i = +n.getAttribute('data-i');
   if (a === 'sethuman') { S.set.human = !i; save(); reSettings(); }
-  else if (a === 'setvoice') { S.set.voice = i; save(); reSettings(); }
+  else if (a === 'setvoice') { S.set.voice = i; S.set.vc = 1; save(); reSettings(); }
   else if (a === 'setrate') { S.set.rate = i - 2; save(); reSettings(); if (ttsEl) ttsApplyRate(ttsEl); }
   else if (a === 'voicetest') speakText(T('voiceSample'), 'vt');
   else if (a === 'xzfs') fontCycle();
