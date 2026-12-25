@@ -128,7 +128,7 @@ function home(){
  return '<section class="hero"><div class="heroImg"><img class="cover" src="'+COVER+'" alt="新約概論 講義"></div><h1>新約概論 講義</h1><p class="heroP">看見二十七卷的整體、分部與單卷，在每一卷裡遇見耶穌，活出神的生命。</p></section>'
  +'<div class="grid g2 heroCta"><a class="big gold" href="#lesson-1">從第一課開始</a><a class="big" href="#lessons">看全部78課</a></div>'
  +'<div class="card"><b>我的進度</b><div class="mute">完成七天操練 '+done+' / 78 課</div><div class="bar"><i style="width:'+(done/78*100)+'%"></i></div></div>'
- +fellowCard()
+ +(window.NTM?NTM.home():'')+(window.NTA?NTA.homeFinal():'')+fellowCard()
  +'<h2>三層地圖</h2><div class="grid g3"><div class="card"><b>衛星地圖</b><br><span class="mute">新約概論講義：整體、分部、單卷</span></div><div class="card"><b>街道圖</b><br><span class="mute">新約導讀：一章一章走過</span></div><div class="card"><b>顯微鏡</b><br><span class="mute">321聖經講義：逐節細看</span></div></div>'
  +'<h2>321三面鏡</h2><div class="grid g3"><div class="card"><b>照見舊人</b><br><span class="mute">有己、驕傲、離開本位</span></div><div class="card"><b>仰望基督</b><br><span class="mute">耶穌是我的榜樣，讓耶穌作王</span></div><div class="card"><b>活出新人</b><br><span class="mute">無己、謙卑、聖靈引導</span></div></div>'
 }
@@ -139,7 +139,7 @@ function lessons(){
  var h='<h1>78 課目錄</h1><div class="lstbar"><button class="lstbtn" onclick="otLstAll(0)">全部展開</button><button class="lstbtn" onclick="otLstAll(1)">全部收合</button></div>';
  for(var p=0;p<7;p++){var ls=DATA.lessons.filter(function(l){return l.part==p});
   h+='<details class="lstp" data-p="'+p+'"'+(col[p]?'':' open')+' ontoggle="otLstTg(this)"><summary>'+PARTS[p]+'（'+ls.length+'課）</summary><ul class="lst">'+ls.map(listItem).join('')+'</ul></details>'}
- return h
+ return h+(window.NTA?NTA.homeFinal():'')
 }
 function books(){
  var h='<h1>27卷總表</h1><p class="mute">共27卷、260章。作者與年代為傳統說法，未明或有分歧者已註明。</p>';
@@ -196,7 +196,7 @@ function mdCards(s,st){var parts=s.split(/^## /m),h='',no=['①','②','③','�
  if(parts[0].replace(/\s/g,''))h+='<div class="card sec">'+md(parts[0])+'</div>';
  for(var i=1;i<parts.length;i++){var ln=parts[i].split('\n'),t=ln.shift();h+='<div class="card sec"><div class="sh"><span class="no">'+(no[st.n++]||'•')+'</span>'+esc(t)+'</div>'+md(ln.join('\n'))+'</div>'}return h}
 function sec(st,title,inner,cls){return '<div class="card sec'+(cls?' '+cls:'')+'"><div class="sh"><span class="no">'+(['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮'][st.n++]||'•')+'</span>'+title+'</div>'+inner+'</div>'}
-var TABS=[['card','繁殖卡'],['stu','學員本'],['grp','小家本'],['tch','教師本'],['ser','講章'],['evl','自我評量']];
+var TABS=[['card','繁殖卡'],['stu','學員本'],['grp','小家本'],['tch','教師本'],['ser','講章'],['evl','自我評量'],['mem','記憶']];
 var curTab=LS.get('ntov_tab','stu');
 function stuSec(l,st){var s=DATA.stu&&DATA.stu[l.id];if(!s)return '';var h='';[['bg','這課的來龍去脈'],['ref','經文放大鏡'],['life','生活場景'],['qa','學員常問']].forEach(function(p){if(s[p[0]])h+=sec(st,p[1],md(s[p[0]]))});return h}
 function lesson(n){
@@ -217,12 +217,12 @@ function lesson(n){
  var cur=prog[l.id]||[];
  h+=sec(st,'七天操練',days.map(function(d,i){return '<label class="day"><input type="checkbox" data-d="'+i+'"'+(cur[i]?' checked':'')+'><span><b>第'+(i+1)+'天 · '+d[0]+'</b><br>'+esc(d[1])+'</span></label>'}).join(''));
  h+=sec(st,'我的見證','<textarea id="wit" placeholder="我原來的觀念、經文如何光照、我做的一件小事、結果"></textarea><div class="mute">只存在這個瀏覽器裡。</div>');
- P.stu=h;
+ P.stu=h+(window.NTM?NTM.teaser(n):'');
  P.grp='<div class="card sec"><div class="sh">小家討論</div><p>1. '+esc(l.q1)+'</p><p>2. '+esc(l.q2)+'</p><p>➡️ 本週行動：'+esc(l.act)+'</p></div>'+(gp.grp||'');
  P.tch=gp.tch||'<p class="mute">教師本將陸續補上。</p>';
  P.ser=gp.ser||'<p class="mute">完整講章將陸續補上。</p>';
  P.card=gp.card||'';
- P.evl=evalSec(l).replace('<h2>課後自我評量</h2>','');
+ P.evl=evalSec(l).replace('<h2>課後自我評量</h2>','');P.mem=(window.NTM?NTM.tab(n):'');
  var o='';TABS.forEach(function(t){o+='<div class="panel'+(t[0]==curTab?' on':'')+'" data-p="'+t[0]+'">'+P[t[0]]+'</div>'});
  o+='<div class="nav">'+(n>1?'<a class="big" href="#lesson-'+(n-1)+'">← 上一課</a>':'')+(n<78?'<a class="big gold" href="#lesson-'+(n+1)+'">下一課 →</a>':'')+'</div>';
  o+='<div class="note">'+'經文引用依和合本；可翻開聖經對照。'+'</div>';
@@ -285,20 +285,20 @@ function bindEval(l){
 function bindLesson(n){
  var l=DATA.lessons[n-1];if(!l||l.wip)return;
  document.querySelectorAll('.day input').forEach(function(el){el.onchange=function(){var a=(prog[l.id]||[]).slice();a[+el.dataset.d]=el.checked;prog[l.id]=a;LS.set("ntov_prog",prog)}});
- bindEval(l);var w=$('#wit'),k="ntov_wit_"+l.id;w.value=LS.get(k,"");w.oninput=function(){LS.set(k,w.value)}
+ bindEval(l);try{if(window.NTA)NTA.bindEval(l);if(window.NTM)NTM.bind(l)}catch(e){try{console.error(e)}catch(_){}}var w=$('#wit'),k="ntov_wit_"+l.id;w.value=LS.get(k,"");w.oninput=function(){LS.set(k,w.value)}
 }
 function route(){
- var h=(location.hash||"#home").slice(1),m=h.match(/^lesson-(\d+)$/),v=m?lesson(+m[1]):h=="lessons"?lessons():h=="books"?books():h=="acts"?acts():h=="people"?people():h=="about"?about():h=="marks"?EXT321.marksPage():home();
- $('#app').innerHTML=v;if(m)bindLesson(+m[1]);window.scrollTo(0,0);
+ var h=(location.hash||"#home").slice(1),m=h.match(/^lesson-(\d+)$/),v=m?lesson(+m[1]):h=="lessons"?lessons():h=="books"?books():h=="acts"?acts():h=="people"?people():h=="about"?about():h=="marks"?EXT321.marksPage():h=="final"&&window.NTA?NTA.finalPage():home();
+ $('#app').innerHTML=v;if(m)bindLesson(+m[1]);if(h=="final"&&window.NTA)NTA.bindFinal();window.scrollTo(0,0);
  if(window.EXT321){EXT321.after(m?+m[1]:0);if(h=='marks')EXT321.bindMarks()}
  var L=DATA.lessons[(m?+m[1]:1)-1];
  $('#back').style.display=m?'':'none';$('#ht').textContent=m?'第 '+(+m[1])+' 課　'+L.title:'新約概論 講義';
  var tb=$('#tabs');var tm=m&&!L.wip;tb.className=tm?'on':'';tb.innerHTML=tm?TABS.map(function(t){return '<button data-t="'+t[0]+'"'+(t[0]==curTab?' class="on"':'')+'>'+t[1]+'</button>'}).join(''):'';
  tb.querySelectorAll('button').forEach(function(bt){bt.onclick=function(){curTab=bt.dataset.t;LS.set('ntov_tab',curTab);tb.querySelectorAll('button').forEach(function(x){x.className=x==bt?'on':''});document.querySelectorAll('.panel').forEach(function(p){p.className='panel'+(p.dataset.p==curTab?' on':'')});window.scrollTo(0,0)}});
- var hh=m?'lessons':h=='marks'?'about':h;
+ var hh=m?'lessons':h=='marks'||h=='final'?'about':h;if(h=='final'&&window.NTA)$('#ht').textContent=NTA.finalTitle();
  document.querySelectorAll('#bn a').forEach(function(a){a.classList.toggle('on',a.dataset.n==hh)});
 }
-var APPVER="20261222-b29-xc1224";
+var APPVER="20261222-b29-xc1224-as1224-mem1224-ch1225";
 window.addEventListener('hashchange',route);
 </script>
 <script src="xz2.js?v=20261222-b29-xc1224"></script>
@@ -307,6 +307,9 @@ window.addEventListener('hashchange',route);
 <script src="xzm.js?v=20261222-b29-xc1224"></script>
 <script src="bref.js?v=20261222-b29-xc1224"></script>
 <script src="par.js?v=20261222-b29-xc1224"></script>
+<script src="chat321.js?v=ch1225"></script>
+<script src="assess321.js?v=as1224"></script>
+<script src="mem321.js?v=mem1224"></script>
 <script>try{XZM.install(XZM.preset.lesson());}catch(e){}</script>
 <script>try{addHeaderBtns();initUpdate();handleJoinHash();}catch(e){try{console.error(e)}catch(_){}}route();</script>
 <script src="bgm321.js?v=20261222-b29-xc1224"></script>

@@ -198,7 +198,7 @@ function mdCards(s,st){var parts=s.split(/^## /m),h='',no=['①','②','③','�
  for(var i=1;i<parts.length;i++){var ln=parts[i].split('\n'),t=ln.shift();h+='<div class="card sec"><div class="sh"><span class="no">'+(no[st.n++]||'•')+'</span>'+esc(t)+'</div>'+md(ln.join('\n'))+'</div>'}return h}
 function sec(st,title,inner,cls){return '<div class="card sec'+(cls?' '+cls:'')+'"><div class="sh"><span class="no">'+(['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮'][st.n++]||'•')+'</span>'+title+'</div>'+inner+'</div>'}
 var TABS=[['card','Card'],['stu','Student'],['grp','Small Group'],['tch','Teacher'],['ser','Sermon'],['evl','Assessment']];
-var curTab=LS.get('ntov_tab','stu');
+var curTab=LS.get('ntov_tab','stu');if(!TABS.some(function(t){return t[0]==curTab}))curTab='stu';
 function stuSec(l,st){var s=DATA.stu&&DATA.stu[l.id];if(!s)return '';var h='';[['bg','Background to this lesson'],['ref','The text up close'],['life','Everyday scenes'],['qa','Students often ask']].forEach(function(p){if(s[p[0]])h+=sec(st,p[1],md(s[p[0]]))});return h}
 function lesson(n){
  var l=DATA.lessons[n-1];if(!l)return '<p>Lesson not found</p>';
@@ -299,7 +299,7 @@ function route(){
  var hh=m?'lessons':h=='marks'?'about':h;
  document.querySelectorAll('#bn a').forEach(function(a){a.classList.toggle('on',a.dataset.n==hh)});
 }
-var APPVER="20261222-b29-xc1224";
+var APPVER="20261222-b29-xc1224-as1224-mem1224-ch1225";
 window.addEventListener('hashchange',route);
 </script>
 <script src="xz2.js?v=20261222-b29-xc1224"></script>
